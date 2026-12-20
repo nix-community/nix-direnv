@@ -55,10 +55,10 @@ function assert_use_flake_layout_dir_shape {
     "^bin$"
     "^bin/nix-direnv-reload$"
     "^flake-inputs$"
-    "^flake-inputs/.+-source$"
-    "^flake-inputs/.+-source$"
-    "^flake-inputs/.+-source$"
-    "^flake-inputs/.+-source$"
+    "^flake-inputs/source$"
+    "^flake-inputs/source-1$"
+    "^flake-inputs/source-2$"
+    "^flake-inputs/source-3$"
     "^flake-profile-.+$"
     "^flake-profile-.+\.rc$"
     "^nix-output.log$"
@@ -71,6 +71,26 @@ function assert_use_flake_layout_dir_shape {
 }
 
 # tests ===================================
+function batch_flake_inputs { # @test
+  load "$DIRENV_STDLIB"
+  load "$DIRENVRC"
+  local calls=0
+  # shellcheck disable=SC2329 # called by _nix_root_flake_inputs
+  _nix() {
+    calls=$((calls + 1))
+    assert_equal "$1" build
+    assert_equal "$2" --out-link
+    assert_equal "$3" "$TESTDIR/source"
+    shift 3
+    assert_equal "$#" 2
+    assert_equal "$(printf '%s\n' "$@" | sort)" $'/nix/store/a\n/nix/store/ab'
+  }
+  _nix_root_flake_inputs "$TESTDIR" '{}'
+  assert_equal "$calls" 0
+  _nix_root_flake_inputs "$TESTDIR" '["/nix/store/a","/nix/store/ab","/nix/store/a"]'
+  assert_equal "$calls" 1
+}
+
 function use_nix { # @test
   silence_nix_direnv_logging
   write_envrc "use nix"
