@@ -93,7 +93,7 @@ _nix_direnv_install_reload() {
     return 1
   fi
 
-  if ! chmod +x "$tmp"; then
+  if ! chmod 755 "$tmp"; then
     rm -f "$tmp"
     return 1
   fi
