@@ -213,6 +213,7 @@ _nix_add_gcroot() {
 
 _nix_root_flake_inputs() {
   local dir=$1 archive=$2 path
+  # Use the store paths as keys so repeated inputs are passed to Nix only once.
   local -A inputs=()
   while [[ $archive =~ /nix/store/[^\"]+ ]]; do
     path=${BASH_REMATCH[0]}
@@ -221,7 +222,7 @@ _nix_root_flake_inputs() {
   done
 
   # Let Nix create source, source-1, ... instead of starting one process per input.
-  if ((${#inputs[@]})); then
+  if [[ ${#inputs[@]} -gt 0 ]]; then
     _nix build --out-link "${dir%/}/source" "${!inputs[@]}"
   fi
 }
