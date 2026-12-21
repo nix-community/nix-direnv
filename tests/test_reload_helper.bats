@@ -32,3 +32,15 @@ function reload_helper_replaces_script_owned_by_different_user { # @test
   assert_success
   [[ -f $reload && -O $reload ]]
 }
+
+function reload_helper_is_readable_by_other_users { # @test
+  local layout_dir="$TESTDIR/layout"
+  local reload="$layout_dir/bin/nix-direnv-reload"
+  mkdir -p "$layout_dir/bin"
+
+  PWD="$TESTDIR" bash -c 'source "$DIRENVRC"; _nix_direnv_install_reload "$1"' -- "$layout_dir"
+
+  run stat -c '%a' "$reload"
+  assert_success
+  assert_output 755
+}
