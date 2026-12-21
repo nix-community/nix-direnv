@@ -13,6 +13,7 @@
         nixfmt.enable = true;
         shellcheck.enable = true;
         shfmt.enable = true;
+        shfmt.indent_size = 2;
         statix.enable = true;
         yamlfmt.enable = true;
       };
