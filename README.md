@@ -82,7 +82,7 @@ Put the following lines in your `.envrc`:
 
 ```bash
 if ! has nix_direnv_version || ! nix_direnv_version 4.0.0; then
-  source_url "https://raw.githubusercontent.com/nix-community/nix-direnv/4.0.0/direnvrc" "sha256-hW6NC1JHue3IjZN3uDM6l6I2PMaauqd2D7hXYJ1Zfr4="
+  source_url "https://raw.githubusercontent.com/nix-community/nix-direnv/4.0.0/direnvrc" "sha256-DwC9Js86MVZ1sPpLpuMqFFNg0RnLtzx88r23RNjERjc="
 fi
 ```
 
