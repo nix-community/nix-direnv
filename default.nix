@@ -10,7 +10,7 @@
 # https://github.com/abathur/resholve/issues/107
 resholve.mkDerivation rec {
   pname = "nix-direnv";
-  version = "3.2.0";
+  version = "4.0.0";
 
   src = builtins.path {
     path = ./.;
