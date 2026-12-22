@@ -256,11 +256,27 @@ _nix_direnv_watches() {
   if [[ -z ${DIRENV_WATCHES-} ]]; then
     return
   fi
+  local allow_dir="${XDG_DATA_HOME:-${HOME:-/var/empty}/.local/share}/direnv/allow/"
+  local path
+  local -a paths=()
+  # Only commit the paths when watch-print succeeds. An extra NUL marks
+  # success even if there were no watches.
+  while IFS= read -r -d '' path; do
+    if [[ -z $path ]]; then
+      _watches+=("${paths[@]}")
+      return 0
+    fi
+    if [[ $path != "$allow_dir"* ]]; then
+      paths+=("$path")
+    fi
+  done < <("$direnv" watch-print --null 2>/dev/null && printf '\0')
+
+  # direnv before 2.33.0 has no watch-print command.
   while IFS= read -r line; do
     local regex='"[Pp]ath": "(.+)"$'
     if [[ $line =~ $regex ]]; then
-      local path="${BASH_REMATCH[1]}"
-      if [[ $path == "${XDG_DATA_HOME:-${HOME:-/var/empty}/.local/share}/direnv/allow/"* ]]; then
+      path="${BASH_REMATCH[1]}"
+      if [[ $path == "$allow_dir"* ]]; then
         continue
       fi
       # expand new lines and other json escapes
@@ -268,7 +284,7 @@ _nix_direnv_watches() {
       path=$(printf "$path")
       _watches+=("$path")
     fi
-  done < <($direnv show_dump "${DIRENV_WATCHES}")
+  done < <("$direnv" show_dump "${DIRENV_WATCHES}")
 }
 
 : "${_nix_direnv_manual_reload:=0}"
