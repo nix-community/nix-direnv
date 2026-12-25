@@ -264,8 +264,7 @@ _nix_direnv_watches() {
         continue
       fi
       # expand new lines and other json escapes
-      # shellcheck disable=2059
-      path=$(printf "$path")
+      printf -v path '%b' "$path"
       _watches+=("$path")
     fi
   done < <("$direnv" show_dump "${DIRENV_WATCHES}")

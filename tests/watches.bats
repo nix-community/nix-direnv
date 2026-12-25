@@ -21,7 +21,7 @@ function mock_direnv {
     fi
     ;;
   "show_dump encoded")
-    printf '  "path": "%s"\n' "$XDG_DATA_HOME/direnv/allow/hash" '/fallback'
+    printf '  "path": "%s"\n' "$XDG_DATA_HOME/direnv/allow/hash" '/fallback' '/100%' '/literal-%s\n'
     ;;
   *) return 1 ;;
   esac
@@ -47,6 +47,8 @@ function failed_watch_print_falls_back_without_partial_paths { # @test
   local -a watches=()
   local mode=fail
   _nix_direnv_watches watches
-  [[ ${#watches[@]} == 1 ]]
+  [[ ${#watches[@]} == 3 ]]
   [[ ${watches[0]} == /fallback ]]
+  [[ ${watches[1]} == '/100%' ]]
+  [[ ${watches[2]} == $'/literal-%s\n' ]]
 }
